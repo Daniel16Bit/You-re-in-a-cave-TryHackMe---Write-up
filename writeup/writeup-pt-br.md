@@ -12,7 +12,7 @@ O IP da máquina muda ao longo do texto porque precisei reiniciar a room algumas
 |---|---|
 | Web → `cave` | XXE e desserialização insegura em Java |
 | `cave` → `door` | Senha previsível, gerada a partir de um regex |
-| `door` → `skeleton` | Chave privada exposta por HTTP e senha dela em um `.txt` |
+| `door` → `skeleton` | Chave privada exposta por HTTP, com a senha em um `.txt`, e o item do `oldman.gpg` na variável `INVENTORY` |
 | `skeleton` → root do container | `start.sh` roda como root, mas pertence ao `skeleton` |
 | Container → disco do host | Container privilegiado |
 
@@ -125,7 +125,7 @@ nc IP_DA_MAQUINA 3333
 
 ![Comandos walk, attack e lamp na porta 3333](../images/07-netcat-comandos.png)
 
-O `lamp` devolve uma lista de arquivos, e um deles é `RPG.java`. Com o XXE, dá para ler o código:
+O `lamp` devolve uma lista de arquivos, e um deles é `RPG.java`. Com o XXE, dá para ler o código. A lista não mostra a pasta, mas o arquivo fica em `/home/cave/src`, o mesmo caminho que aparece depois no `ps` da seção 10:
 
 ```xml
 <?xml version="1.0"?><!DOCTYPE root [<!ENTITY test SYSTEM 'file:////home/cave/src/RPG.java'>]><root>&test;</root>
@@ -211,15 +211,15 @@ Deu uma lista de 1296 senhas, pequena o bastante para testar no SSH da 2222:
 hydra -l door -P passwords.txt IP_DA_MAQUINA ssh -s 2222 -t 60 -I
 ```
 
-![Senha do door encontrada pelo hydra](../images/16-hydra.png)
+![Senha do door encontrada pelo hydra](../images/15-hydra.png)
 
-Para usar o `su` na reverse shell, precisei antes de um terminal de verdade:
+Essa senha já permitia entrar por SSH, que é o caminho mais estável e o que acabei usando mais adiante. Aqui eu continuei na reverse shell que estava aberta e troquei de usuário com `su`. Para isso, precisei antes de um terminal de verdade:
 
 ```bash
 python -c 'import pty;pty.spawn("/bin/bash")'
 ```
 
-![Shell com TTY](../images/15-tty.png)
+![Shell com TTY](../images/16-tty.png)
 ![Entrando como door](../images/17-su-door.png)
 
 ## 6. A senha escondida no info.txt
@@ -464,7 +464,17 @@ skeleton@cave:/opt/link$ sudo /bin/kill -9 $(pgrep -o -f "su - cave")
 Connection to cave.thm closed by remote host.
 ```
 
-A conexão caiu, o container reiniciou, e a shell chegou no Kali:
+A conexão caiu na hora. Isso pede uma explicação, porque o script original ainda tem um `/bin/bash` depois do `su`. O PID 1 estava em um terminal (`pts/0`), então esse bash deveria abrir e segurar o container de pé.
+
+O que mudou foi a minha edição. O bash não carrega o script inteiro na memória: ele lê aos poucos e guarda a posição em que parou. Enquanto ele esperava o `su`, eu escrevi por cima do mesmo arquivo, que passou de 107 para 165 bytes. Quando o `su` morreu, o bash voltou para a posição antiga, que agora caía no meio da linha da reverse shell. Dali em diante as aspas não fecham mais, e o script termina com erro de sintaxe antes de chegar ao `/bin/bash`:
+
+```text
+start.sh: line 7: unexpected EOF while looking for matching `"'
+```
+
+Esse erro vem de uma reprodução local com os mesmos arquivos. Sem a edição, o mesmo teste para no `/bin/bash` e continua vivo, e seria preciso derrubar esse bash também.
+
+Com o fim do PID 1, o container parou, reiniciou e leu o `start.sh` novo desde o começo. A shell chegou no Kali:
 
 ```console
 $ nc -lvnp 4444
@@ -516,7 +526,7 @@ snap
 
 O host se chama `outside`. A última flag está em `/mnt/host/root/info.txt`: `[REDACTED]`.
 
-Com isso tenho acesso de root ao disco do host, mas não abri uma shell nele. O writeup do termack chega à shell por outro caminho, abusando do `release_agent` dos cgroups.
+Com isso tenho acesso de root ao disco do host, mas não uma shell nele. Um `chroot /mnt/host /bin/bash` trocaria a raiz do meu processo pela do host, e eu usaria os arquivos e programas de lá. Mesmo assim, o processo continuaria nos namespaces do container, com os processos e a rede dele. Uma shell no host precisa de um processo criado do lado de fora. O writeup do termack chega à shell por outro caminho, abusando do `release_agent` dos cgroups.
 
 ## 12. Correções
 

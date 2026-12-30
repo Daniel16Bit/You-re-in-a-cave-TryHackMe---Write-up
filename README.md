@@ -30,8 +30,8 @@ Payload scripts / Scripts do payload: [`code/`](code/)
 **Exploitation chain / Cadeia de exploração:**
 
 ```text
-XXE  →  Java deserialization (RCE)  →  SSH brute force  →  GPG
-     →  writable start.sh + sudo kill  →  root in container
+XXE  →  Java deserialization (RCE)  →  SSH brute force
+     →  exposed GPG key  →  INVENTORY variable  →  writable start.sh + sudo kill  →  root in container
      →  privileged container, host disk mounted  →  root access to host disk
 ```
 
