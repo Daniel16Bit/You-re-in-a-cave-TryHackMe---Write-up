@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | **Room** | [tryhackme.com/room/inacave](https://tryhackme.com/room/inacave) |
-| **Difficulty / Dificuldade** | Hard |
+| **Difficulty / Dificuldade** | Insane |
 | **Tags** | `docker` · `privesc` · `rpg` · `regex` |
 | **Theme / Tema** | Text-based RPG / RPG baseado em texto |
 
