@@ -1,4 +1,4 @@
-# CTF Writeups
+# Nexus Writeups
 
 > Writeups available in two languages / Writeups disponíveis em dois idiomas: English | Português (Brasil)
 
