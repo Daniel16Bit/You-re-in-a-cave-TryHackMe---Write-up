@@ -11,6 +11,7 @@
 | Room | Platform / Plataforma | Difficulty / Dificuldade | Chain / Cadeia | Read / Leia |
 |---|---|---|---|---|
 | [You're in a cave](tryhackme/inacave/README.md) | TryHackMe | Insane | XXE → Java deserialization → SSH brute force → GPG → container escape | [EN](tryhackme/inacave/writeup/writeup-en.md) · [PT](tryhackme/inacave/writeup/writeup-pt-br.md) |
+| [Recruit](tryhackme/recruit/README.md) | TryHackMe | Medium | Exposed mail log → local file read (`file://`) → SQL injection | [EN](tryhackme/recruit/writeup/writeup-en.md) · [PT](tryhackme/recruit/writeup/writeup-pt-br.md) |
 
 ## Note on flags / Nota sobre as flags
 
